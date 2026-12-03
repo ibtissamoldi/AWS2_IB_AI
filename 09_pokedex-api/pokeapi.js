@@ -79,6 +79,23 @@ export async function obtenir(nomOId){
 
 }
 
+export async function perTipus(tipus) {
+  try {
+    const dades = await demanar(`/type/${encodeURIComponent(tipus)}`);
+
+    return dades.pokemon.map(({ pokemon }) => ({
+      id: idDeUrl(pokemon.url),
+      nom: pokemon.name
+    }));
+
+  } catch (err) {
+    if (err.status === 404) {
+      throw error(400, `Tipus no vàlid: ${tipus}`);
+    }
+    throw err;
+  }
+}
+
 
 
 // ---------- Pas 1 · Un Pokémon, simplificat

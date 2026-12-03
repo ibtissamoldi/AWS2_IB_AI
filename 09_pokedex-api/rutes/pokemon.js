@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { error } from "../errors.js";
-import { llistar,obtenir } from "../pokeapi.js";
+import { llistar,obtenir,perTipus } from "../pokeapi.js";
 
 
 export const rutesPokemon = Router();
@@ -20,8 +20,13 @@ rutesPokemon.get("/", async (req, res) => {
   const limit = llegirEnter(req.query.limit, 20, 1, 50, "limit");
   const offset = llegirEnter(req.query.offset, 0, 0, 100000, "offset");
 
-  // TODO Pas 2: si arriba ?tipus=fire, respon amb
-  //   { tipus, total, limit, offset, resultats } només amb els d'aquest tipus
+  const { tipus } = req.query;
+  if (tipus !== undefined) {
+    if (!tipus) {
+      throw error(400, "Cal indicar el tipus");}
+    const tots = await perTipus(tipus.toLowerCase());
+    return res.json({ tipus: tipus.toLowerCase(), total: tots.length, limit, offset, resultats: tots.slice(offset, offset + limit) });
+  }
 
   const { total, resultats } = await llistar(limit, offset);
   res.json({ total, limit, offset, resultats });
