@@ -52,6 +52,35 @@ export async function llistar(limit, offset) {
   };
 }
 
+export function simplificar(p) {
+  // { hp: 35, attack: 55, defense: 40, … }
+  const stats = Object.fromEntries(p.stats.map((s) => [s.stat.name, s.base_stat]));
+  return {
+    id: p.id,
+    nom: p.name,
+    tipus: p.types.map((t) => t.type.name),
+    alcada: p.height / 10,
+    pes: p.weight / 10,
+    imatge: p.sprites.other?.["official-artwork"]?.front_default ?? p.sprites.front_default,
+    estadistiques: { vida: stats.hp, atac: stats.attack, defensa: stats.defense,
+      velocitat: stats.speed, },
+  };
+
+}
+
+export async function obtenir(nomOId){
+  try {
+    const dades = await demanar(`/pokemon/${encodeURIComponent(nomOId)}`);
+    return simplificar(dades);
+  } catch (err) {
+    if (err.status === 404) throw error(404, `No hi ha cap Pokémon anomenat ${nomOId}`);
+    throw err;
+  }
+
+}
+
+
+
 // ---------- Pas 1 · Un Pokémon, simplificat
 // TODO: simplificar(p) · de la resposta de PokéAPI, només id, nom, tipus,
 //       alcada (m), pes (kg), imatge i estadistiques { vida, atac, defensa, velocitat }
