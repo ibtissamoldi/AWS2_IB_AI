@@ -1,6 +1,7 @@
 import express from "express";
 import { registrarPeticions } from "./logs.js";
 import { rutesPokemon } from "./rutes/pokemon.js";
+import { rutesQuinEts } from "./rutes/quin-ets.js";
 
 export const app = express();
 
@@ -23,6 +24,8 @@ app.get("/", (req, res) => {
   });
 });
 app.use("/pokemon", rutesPokemon);
+app.use("/quin-pokemon-ets", rutesQuinEts);
+
 // TODO Pas 3: munta rutesQuinEts a /quin-pokemon-ets
 // TODO Pas 4: munta rutesPreferits a /preferits
 

@@ -1,8 +1,10 @@
 import { Router } from "express";
+import { error } from "../errors.js";
+import { obtenir } from "../pokeapi.js";
 
-export const rutesQuinEts = Router();
 
 // Pokémon de la Pokédex nacional (de l'1 al 1025)
+export const rutesQuinEts = Router();
 export const TOTAL_POKEMON = 1025;
 
 // Ve fet · el mateix nom dona sempre el mateix número, de l'1 al 1025
@@ -16,6 +18,19 @@ export function numeroPerNom(nom) {
   for (const c of net) h = (h * 31 + c.codePointAt(0)) % TOTAL_POKEMON;
   return h + 1;
 }
+
+rutesQuinEts.get("/:nom", async (req, res) => {
+  const nom = req.params.nom.trim();
+  if (nom.length < 2 || nom.length > 30) {
+    throw error(400, "El nom ha de tenir entre 2 i 30 caràcters");
+  }
+  const pokemon = await obtenir(numeroPerNom(nom));
+
+  const nomPokemon = pokemon.nom[0].toUpperCase() + pokemon.nom.slice(1);
+  const frase = `${nom}, ets ${nomPokemon}! Tipus ${pokemon.tipus.join(" i ")}.`;
+
+  res.json({ nom, pokemon, frase });
+});
 
 // TODO Pas 3: GET /quin-pokemon-ets/:nom
 //   400 si el nom no té entre 2 i 30 caràcters
