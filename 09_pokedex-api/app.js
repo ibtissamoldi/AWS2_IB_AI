@@ -2,11 +2,13 @@ import express from "express";
 import { registrarPeticions } from "./logs.js";
 import { rutesPokemon } from "./rutes/pokemon.js";
 import { rutesQuinEts } from "./rutes/quin-ets.js";
+import { rutesPreferits } from "./rutes/preferits.js";
 
 export const app = express();
 
 // 1 · Middleware: s'executen per ordre, a cada petició
 app.use(registrarPeticions);
+app.use(express.json());
 // TODO Pas 4: el cos JSON ha d'arribar a req.body
 
 // 2 · Rutes
@@ -25,6 +27,7 @@ app.get("/", (req, res) => {
 });
 app.use("/pokemon", rutesPokemon);
 app.use("/quin-pokemon-ets", rutesQuinEts);
+app.use("/preferits", rutesPreferits);
 
 // TODO Pas 3: munta rutesQuinEts a /quin-pokemon-ets
 // TODO Pas 4: munta rutesPreferits a /preferits
